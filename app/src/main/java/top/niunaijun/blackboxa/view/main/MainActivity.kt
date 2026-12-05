@@ -49,6 +49,8 @@ class MainActivity : LoadingActivity() {
         private const val TAG = "MainActivity"
         private const val STORAGE_PERMISSION_REQUEST_CODE = 1001
         private const val VPN_PERMISSION_REQUEST_CODE = 1002
+        private const val KEY_STORAGE_SNOOZE_UNTIL = "StoragePromptSnoozeUntil"
+        private const val SNOOZE_MS = 24L * 60 * 60 * 1000
 
         fun start(context: Context) {
             val intent = Intent(context, MainActivity::class.java)
@@ -82,7 +84,7 @@ class MainActivity : LoadingActivity() {
         } catch (e: Exception) {
             Log.e(TAG, "Critical error in onCreate: ${e.message}")
             
-            showErrorDialog("Aplikasi gagal dimulai: ${e.message}")
+            showErrorDialog(getString(R.string.error_start_failed, e.message ?: "-"))
         }
     }
 
@@ -174,7 +176,11 @@ class MainActivity : LoadingActivity() {
                 
                 if (!android.os.Environment.isExternalStorageManager()) {
                     Log.w(TAG, "MANAGE_EXTERNAL_STORAGE permission not granted")
-                    showStoragePermissionDialog()
+                    val snoozeUntil =
+                            AppManager.mRemarkSharedPreferences.getLong(KEY_STORAGE_SNOOZE_UNTIL, 0L)
+                    if (System.currentTimeMillis() >= snoozeUntil) {
+                        showStoragePermissionDialog()
+                    }
                 }
             } else {
                 
@@ -236,13 +242,15 @@ class MainActivity : LoadingActivity() {
     private fun showStoragePermissionDialog() {
         try {
             MaterialDialog(this).show {
-                title(text = "Izin Penyimpanan Diperlukan")
-                message(
-                        text =
-                                "Aplikasi ini membutuhkan izin 'Akses Semua File' agar aplikasi ganda berjalan dengan benar. Tanpa izin ini, sebagian aplikasi bisa error.\n\nSilakan berikan izin di layar berikutnya."
-                )
-                positiveButton(text = "Berikan Izin") { openAllFilesAccessSettings() }
-                negativeButton(text = "Nanti") { Log.w(TAG, "User postponed storage permission") }
+                title(res = R.string.storage_perm_title)
+                message(res = R.string.storage_perm_message)
+                positiveButton(res = R.string.storage_perm_grant) { openAllFilesAccessSettings() }
+                negativeButton(res = R.string.storage_perm_later) {
+                    // Jangan ganggu pengguna di setiap pembukaan: tanya lagi 24 jam kemudian
+                    AppManager.mRemarkSharedPreferences.edit {
+                        putLong(KEY_STORAGE_SNOOZE_UNTIL, System.currentTimeMillis() + SNOOZE_MS)
+                    }
+                }
                 cancelable(false)
             }
         } catch (e: Exception) {
@@ -325,9 +333,9 @@ class MainActivity : LoadingActivity() {
     private fun showErrorDialog(message: String) {
         try {
             MaterialDialog(this).show {
-                title(text = "Terjadi Kesalahan")
+                title(res = R.string.error_title)
                 message(text = message)
-                positiveButton(text = "OK") { finish() }
+                positiveButton(res = R.string.ok) { finish() }
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error showing error dialog: ${e.message}")
@@ -446,7 +454,7 @@ class MainActivity : LoadingActivity() {
             if (fragmentList.size == userList.size) {
                 fragmentList.add(AppsFragment.newInstance(fragmentList.size))
             } else if (fragmentList.size > userList.size + 1) {
-                fragmentList.removeLast()
+                fragmentList.removeAt(fragmentList.lastIndex)
             }
 
             mViewPagerAdapter.notifyDataSetChanged()

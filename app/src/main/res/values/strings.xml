@@ -96,4 +96,11 @@
     <string name="disable_gms">Matikan Layanan</string>
     <string name="disable_gms_hint">Hapus lingkungan layanan Google saat ini? Data layanan Google akan dihapus.</string>
     <string name="no_gms">Saat ini belum ada lingkungan layanan Google di HP ini.</string>
+    <string name="ok">OK</string>
+    <string name="error_title">Terjadi Kesalahan</string>
+    <string name="error_start_failed">Aplikasi gagal dimulai: %s</string>
+    <string name="storage_perm_title">Izin Penyimpanan Diperlukan</string>
+    <string name="storage_perm_message">Aplikasi ini membutuhkan izin \'Akses Semua File\' agar aplikasi ganda berjalan dengan benar. Tanpa izin ini, sebagian aplikasi bisa error.\n\nSilakan berikan izin di layar berikutnya.</string>
+    <string name="storage_perm_grant">Berikan Izin</string>
+    <string name="storage_perm_later">Nanti</string>
 </resources>
