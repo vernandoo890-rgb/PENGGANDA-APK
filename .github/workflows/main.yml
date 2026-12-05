@@ -50,6 +50,37 @@ jobs:
       - name: Pasang platform 35 & NDK 29
         run: sdkmanager "platforms;android-35" "ndk;29.0.13846066"
 
+      # Kalau project di-upload sebagai file .zip (bukan folder), buka otomatis di sini,
+      # lalu timpa dengan file patch (app/, README.md) yang ada di repo.
+      - name: Siapkan project dari ZIP (jika perlu)
+        run: |
+          if [ -n "$(find . -name gradlew -not -path './.git/*' | head -n 1)" ]; then
+            echo "Project sudah lengkap di repo, langkah ini dilewati."
+            exit 0
+          fi
+          Z=$(ls NewBlackbox-*.zip 2>/dev/null | head -n 1)
+          if [ -z "$Z" ]; then
+            echo "Tidak ada file ZIP project di root repo."
+            exit 0
+          fi
+          echo "Membuka $Z ..."
+          rm -rf /tmp/base && mkdir -p /tmp/base
+          unzip -q "$Z" -d /tmp/base
+          BASE=$(dirname "$(find /tmp/base -maxdepth 3 -name gradlew | head -n 1)")
+          if [ -z "$BASE" ] || [ ! -d "$BASE" ]; then
+            echo "::error::gradlew tidak ada di dalam $Z"
+            exit 1
+          fi
+          # Timpa project dari ZIP dengan file patch yang ada di repo (app/, README.md)
+          if [ -d app ]; then
+            mkdir -p "$BASE/app"
+            cp -a app/. "$BASE/app/"
+          fi
+          [ -f README.md ] && cp -f README.md "$BASE/README.md"
+          rm -rf project
+          mv "$BASE" project
+          echo "Project disiapkan di ./project"
+
       # Cari gradlew di folder mana pun (jaga-jaga kalau project ada di subfolder)
       - name: Cari project Gradle
         id: proj
