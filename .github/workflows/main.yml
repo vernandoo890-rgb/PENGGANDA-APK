@@ -40,13 +40,15 @@ jobs:
       - name: Setup Gradle (cache)
         uses: gradle/actions/setup-gradle@v4
 
+      # Pasang Android SDK (sekaligus menaruh sdkmanager di PATH dan menerima lisensi)
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: ''
+
       # compileSdk = 35 dan ndkVersion = 29.0.13846066 (Bcore butuh NDK untuk native code)
-      - name: Pasang Android SDK & NDK
-        run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          # Lewati unduhan kalau NDK sudah ada di runner (hemat ~1-2 menit)
-          [ -d "$ANDROID_HOME/ndk/29.0.13846066" ] || sdkmanager "ndk;29.0.13846066"
-          [ -d "$ANDROID_HOME/platforms/android-35" ] || sdkmanager "platforms;android-35"
+      - name: Pasang platform 35 & NDK 29
+        run: sdkmanager "platforms;android-35" "ndk;29.0.13846066"
 
       - name: Beri izin eksekusi gradlew
         run: chmod +x ./gradlew
